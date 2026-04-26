@@ -1,0 +1,27 @@
+﻿[
+    {
+        "q": "what is c?",
+        "options": ["lanuage", "alphabet", "markup languge", "structure oriented language"],
+        "ans": "structure oriented language"
+    },
+    {
+        "q": "which one is correct?",
+        "options": ["printf()", "print()", "prinf()", "print"],
+        "ans": "printf()"
+    },
+    {
+        "q": "who developed c language?",
+        "options": ["James Gosling", "Dennis Ritchie", "Bjarne Stroustrup", "Guido van Rossum"],
+        "ans": "Dennis Ritchie"
+    },
+    {
+        "q": "which header file is required for printf()?",
+        "options": ["#include<stdio.h>", "#include<conio.h>", "Bjarne Stroustrup", "#incude<math.h>"],
+        "ans": "#include<stdio.h>"
+    },
+    {
+        "q": "which symbol is used for comments in c?",
+        "options": ["##", "//", "** ","/**/"],
+        "ans": "//"
+    }
+]

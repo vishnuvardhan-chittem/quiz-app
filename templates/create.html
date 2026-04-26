@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Create Quiz</title>
+</head>
+
+<body style="background:rgb(189, 48, 189);text-align:center;">
+
+<h1 style="color:yellow;font-weight:bold;">QuizTime</h1>
+
+<div style="background:white;width:350px;margin:auto;padding:20px;border-radius:10px;">
+
+<h2 style="color:rgb(4, 4, 3);">Create Quiz</h2>
+
+<form action="/create" method="post">
+
+Topic:
+<input type="text" name="topic" required><br><br>
+
+Question:
+<input type="text" name="question" required><br><br>
+
+Option 1:
+<input type="text" name="op1" required><br><br>
+
+Option 2:
+<input type="text" name="op2" required><br><br>
+
+Option 3:
+<input type="text" name="op3" required><br><br>
+
+Option 4:
+<input type="text" name="op4" required><br><br>
+
+Correct Answer:
+<select name="answer">
+    <option value="op1">Option 1</option>
+    <option value="op2">Option 2</option>
+    <option value="op3">Option 3</option>
+    <option value="op4">Option 4</option>
+</select>
+
+<br><br>
+
+<button type="button" onclick="this.form.action='/create';this.form.submit()" style="background:blue;color:white;padding:10px;">Add Question</button>
+
+<button type="button" onclick="this.form.action='/create?save=1';this.form.submit()" 
+style="background:green;color:white;padding:10px;">Save Quiz</button>
+
+<button type="button" onclick="history.back()" 
+style="background:gray;color:white;padding:10px;">Back</button>
+
+</form>
+
+{% if msg %}
+<p style="color:green;">{{ msg }}</p>
+{% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Topics</title>
+</head>
+
+<body style="background:rgb(160, 50, 160);text-align:center;">
+
+<h1 style="color:rgb(179, 179, 48);font-weight:bold;">QuizTime</h1>
+
+<div style="background:white;width:300px;margin:auto;padding:30px;border-radius:10px;">
+
+<h2 style="color:rgb(0, 0, 0);">Select Topic</h2>
+
+{% for topic in topics %}
+<button onclick="location.href='/quiz/{{ topic }}'" 
+style="background:yellow;padding:10px;margin:10px;width:80%;">
+{{ topic | upper }}
+</button>
+{% endfor %}
+
+<br>
+<a href="/create">
+<button style="background:green;color:white;padding:10px 20px;margin:10px;"">
+Create quiz
+</button>
+
+<button onclick="history.back()" 
+style="background:green;color:white;padding:10px;margin-top:15px;">
+Back
+</button>
+
+</div>
+
+</body>
+</html>

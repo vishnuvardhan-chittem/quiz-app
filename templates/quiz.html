@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Timer Quiz</title>
+</head>
+
+<body style="background:rgb(166, 47, 166);text-align:center;">
+
+<h2 style="color:yellow;">{{topic}} Quiz</h2>
+
+<h3 id="timer" style="color:rgb(99, 207, 99);font-size:20px;">Time: 10</h3>
+
+<form id="quizForm" action="/result" method="post">
+<div id="quizBox"></div>
+
+<input type="hidden" name="score" id="score">
+</form>
+
+<script>
+let questions =JSON.parse('{{ data | tojson | safe }}');
+let current = 0;
+let score = 0;
+let time = 10;
+let timer;
+
+function startTimer() {
+    time = 10;
+
+    timer = setInterval(() => {
+        document.getElementById("timer").innerText = "Time: " + time;
+        time--;
+
+        if (time < 0) {
+            clearInterval(timer);
+            nextQuestion();
+        }
+    }, 1000);
+}
+
+function loadQuestion() {
+    clearInterval(timer);
+    startTimer();
+
+    let q = questions[current];
+    
+    // Skip if no question or invalid data
+    if (!q || !q.q || !q.options || q.options.length === 0) {
+        nextQuestion();
+        return;
+    }
+
+    let html = "<p style='font-weight:bold;font-size:22px;'>" + q.q + "</p>";
+
+    q.options.forEach(opt => {
+        if (opt && opt !== "null" && opt !== null) {
+            html += `<button type="button" onclick="selectAnswer(this.innerText)"
+style="background:yellow;margin:6px;padding:12px;border:none;">
+${opt.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
+</button><br>`;
+        }
+    });
+
+    document.getElementById("quizBox").innerHTML = html;
+}
+
+function selectAnswer(selected) {
+    clearInterval(timer);
+
+    let correct = questions[current].ans;
+
+    if (selected === correct) {
+        score++;
+    }
+
+    nextQuestion();
+}
+
+function nextQuestion() {
+    current++;
+
+    if (current < questions.length) {
+        loadQuestion();
+    } else {
+        document.getElementById("score").value = score;
+        document.getElementById("quizForm").submit();
+    }
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
