@@ -45,28 +45,15 @@ def get_all_topics():
 
 questions = {
 
-    "python": [
-        {"q": "What is Python?", "options": ["Language", "Snake", "Car", "Food"], "ans": "Language"},
-        {"q": "Keyword for function?", "options": ["def", "fun", "define", "func"], "ans": "def"},
-        {"q": "Print function?", "options": ["echo", "print()", "write()", "show()"], "ans": "print()"},
-        {"q": "List symbol?", "options": ["{}", "[]", "()", "<>"], "ans": "[]"},
-        {"q": "Comment symbol?", "options": ["//", "#", "/* */", "<!--"], "ans": "#"},
-        {"q": "Input function?", "options": ["scan()", "input()", "read()", "get()"], "ans": "input()"},
-        {"q": "Loop keyword?", "options": ["repeat", "for", "loop", "iterate"], "ans": "for"},
-        {"q": "String quotes?", "options": ["''", "\"\"", "Both", "None"], "ans": "Both"},
-        {"q": "File open function?", "options": ["open()", "file()", "read()", "get()"], "ans": "open()"},
-        {"q": "Exit program?", "options": ["stop", "end", "exit()", "finish"], "ans": "exit()"}
-    ],
-
     "html": [
         {"q": "HTML stands for?", "options": ["Markup Language", "Style Sheet", "Programming", "Code"], "ans": "Markup Language"},
-        {"q": "HTML tag symbols?", "options": ["<>", "{>", "[]", "()"], "ans": "<>"},
-        {"q": "Paragraph tag?", "options": ["<p>", "<h1>", "<div>", "<span>"], "ans": "<p>"},
-        {"q": "Link tag?", "options": ["<a>", "<link>", "<href>", "<url>"], "ans": "<a>"},
-        {"q": "Image tag?", "options": ["<img>", "<pic>", "<image>", "<src>"], "ans": "<img>"},
-        {"q": "Line break tag?", "options": ["<br>", "<lb>", "<break>", "<line>"], "ans": "<br>"},
-        {"q": "Heading tag?", "options": ["<h1>", "<head>", "<title>", "<top>"], "ans": "<h1>"},
-        {"q": "Table tag?", "options": ["<table>", "<tab>", "<tr>", "<td>"], "ans": "<table>"},
+        {"q": "HTML tag symbols?", "options": ["[]", "{>", "<>", "()"], "ans": "<>"},
+        {"q": "Paragraph tag?", "options": ["<div>", "<h1>", "<p>", "<span>"], "ans": "<p>"},
+        {"q": "Link tag?", "options": ["<url>", "<link>", "<href>", "<a>"], "ans": "<a>"},
+        {"q": "Image tag?", "options": ["<pic>", "<img>", "<image>", "<src>"], "ans": "<img>"},
+        {"q": "Line break tag?", "options": ["<break>", "<lb>", "<br>", "<line>"], "ans": "<br>"},
+        {"q": "Heading tag?", "options": ["<top>", "<head>", "<title>", "<h1>"], "ans": "<h1>"},
+        {"q": "Table tag?", "options": ["<tr>", "<tab>", "<table>", "<td>"], "ans": "<table>"},
         {"q": "Form tag?", "options": ["<form>", "<input>", "<data>", "<enter>"], "ans": "<form>"},
         {"q": "List tags?", "options": ["<ul>", "<ol>", "Both", "None"], "ans": "Both"}
     ],
@@ -91,7 +78,8 @@ questions = {
 users = {
     "admin": "password123",
     "user": "quiz123",
-    "student": "test"
+    "student": "test",
+    "vishnu": "2007"
 }
 
 @app.route('/')
@@ -119,6 +107,8 @@ def topics():
     default_topics = list(questions.keys())
     created_topics = get_all_topics()
     all_topics = list(set(default_topics + created_topics))
+    # Sort to show python first
+    all_topics.sort(key=lambda x: x != "python")
     return render_template('topics.html', topics=all_topics)
 
 # ---------- CREATE QUIZ ----------
@@ -190,9 +180,17 @@ def create():
 
 @app.route("/quiz/<topic>")
 def quiz(topic):
+    # Check if user is logged in
+    if "name" not in session:
+        return redirect("/")
+    
     topic = topic.lower()
     default_q = questions.get(topic, [])
     created_q = load_topic(topic)
+    
+    print(f"Topic: {topic}")
+    print(f"Default questions: {len(default_q)}")
+    print(f"Created questions: {len(created_q)}")
     
     # Convert old "op1" format to actual answer text
     for q in created_q:
@@ -217,6 +215,7 @@ def quiz(topic):
     
     data = default_q + created_q
     return render_template("quiz.html", data=data, topic=topic)
+
 # ---------- RESULT ----------
 
 @app.route('/result', methods=['POST'])
@@ -228,6 +227,17 @@ def result():
 def logout():
     session.clear()   # 🔥 clears login data
     return redirect('/')
+@app.route("/delete_topic/<topic>", methods=["POST"])
+def delete_topic(topic):
+    topic = topic.lower()
+    
+    filepath = os.path.join(DATA_FOLDER, f"{topic}.json")
+
+    # Delete file if exists
+    if os.path.exists(filepath):
+        os.remove(filepath)
+
+    return redirect("/topics")
 
 # ---------- RUN ----------
 

@@ -1,0 +1,52 @@
+[
+    {
+        "ans": "James Gosling",
+        "options": [
+            "Dennis Ritchie",
+            "James Gosling",
+            "Bjarne stroustrup",
+            "Guido van Rossum"
+        ],
+        "q": "who developed java?"
+    },
+    {
+        "ans": "Oracle",
+        "options": [
+            "Microsoft",
+            "Oracle",
+            "Google",
+            "IBM"
+        ],
+        "q": "which company owns java now?"
+    },
+    {
+        "ans": "use o pointer",
+        "options": [
+            "objest-oriented",
+            "paltfom independent",
+            "use o pointer",
+            "secure"
+        ],
+        "q": "which of these is not a javajva feature/"
+    },
+    {
+        "ans": "string",
+        "options": [
+            "int",
+            "string",
+            "char",
+            "float"
+        ],
+        "q": "which data type  is  used to a store text?"
+    },
+    {
+        "q": "which loop is  guarnteed to excute at least once?",
+        "options": [
+            "for loop",
+            "while loop",
+            "do-while",
+            "none"
+        ],
+        "ans": "do-while"
+    }
+]

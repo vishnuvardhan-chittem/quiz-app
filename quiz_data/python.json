@@ -1,0 +1,72 @@
+[
+    {
+        "ans": "Guido van Rossum",
+        "options": [
+            "James Gosling",
+            "Dennis Ritchie",
+            "Bjarne Stroustrup",
+            "Guido van Rossum"
+        ],
+        "q": "who developed python language?"
+    },
+    {
+        "ans": "#",
+        "options": [
+            "//",
+            "#",
+            "*",
+            "\"\""
+        ],
+        "q": "which symbol is used for comments in python?"
+    },
+    {
+        "ans": "3",
+        "options": [
+            "3.33",
+            "3",
+            "4",
+            "3.0"
+        ],
+        "q": "print(10//3)?"
+    },
+    {
+        "ans": "list",
+        "options": [
+            "tuple",
+            "string",
+            "list",
+            "int"
+        ],
+        "q": "which of the following isa mutable data type?"
+    },
+    {
+        "ans": "heloworld",
+        "options": [
+            "hello world",
+            "heloworld",
+            "helloworld",
+            "hello+world"
+        ],
+        "q": "print(\"hello\"+\"world\")"
+    },
+    {
+        "ans": "==",
+        "options": [
+            "=",
+            "==",
+            "!=",
+            "<>"
+        ],
+        "q": "which opearater is used for equalitycheck?"
+    },
+    {
+        "q": "which keyyword is used to create a class?",
+        "options": [
+            "function",
+            "class",
+            "defie",
+            "object"
+        ],
+        "ans": "class"
+    }
+]
