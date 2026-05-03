@@ -1,34 +1,100 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>
-    home
-
-</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizTime - Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 QuizTime</div>
+        <div class="navbar-menu">
+            {% if is_admin %}
+            <span class="admin-badge">ADMIN</span>
+            {% endif %}
+            <span class="user-info">{{ name }}</span>
+            <a href="/logout" class="navbar-item">Logout</a>
+        </div>
+    </nav>
 
-<body style="background:rgb(155, 35, 155);text-align:center;">
-<h1>
-        <img src="https://www.shutterstock.com/image-vector/quiz-time-banner-information-sign-600w-2686960269.jpg" 
-     alt="Quiz Time" style="width: 100%; max-width: 200px; margin-bottom: 20px;">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <h1>Welcome, {{ name }}! 👋</h1>
+            <p class="user-greeting">
+                {% if is_admin %}
+                You have admin access. Manage quizzes and monitor users.
+                {% else %}
+                Start taking quizzes and climb the leaderboard!
+                {% endif %}
+            </p>
+        </div>
 
-</h1>
+        <!-- Admin Dashboard -->
+        {% if is_admin %}
+        <div class="admin-panel">
+            <h2>📊 Admin Panel</h2>
+            <div class="admin-actions">
+                <a href="/create" class="admin-action-btn">➕ Create New Quiz</a>
+                <a href="/topics" class="admin-action-btn">📋 Manage Quizzes</a>
+                <a href="/leaderboard" class="admin-action-btn">🏆 View Leaderboard</a>
+            </div>
+        </div>
+        {% endif %}
 
-<div style="background:white;width:300px;margin:auto;padding:30px;border-radius:10px;">
+        <!-- User Dashboard -->
+        <div class="dashboard-grid">
+            <!-- Start Quiz Card -->
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📝</div>
+                <h3>Take a Quiz</h3>
+                <p>Test your knowledge across various topics and improve your skills.</p>
+                <a href="/topics" class="btn btn-primary btn-block">Start Quiz</a>
+            </div>
 
-<h2 style="color:rgb(9, 9, 6);">Welcome, {{ name }}!</h2>
+            <!-- Leaderboard Card -->
+            <div class="dashboard-card">
+                <div class="dashboard-icon">🏆</div>
+                <h3>Leaderboard</h3>
+                <p>Check your ranking and see how you compare with other users.</p>
+                <a href="/leaderboard" class="btn btn-secondary btn-block">View Rankings</a>
+            </div>
 
-<a href="/topics">
-<button style="background:green;color:white;padding:10px 20px;margin:10px;">
-Go to Quiz
-</button>
-</a>
+            <!-- Stats Card -->
+            <div class="dashboard-card">
+                <div class="dashboard-icon">📊</div>
+                <h3>Your Stats</h3>
+                <p>Track your quiz history and performance across topics.</p>
+                <a href="/leaderboard" class="btn btn-success btn-block">View Stats</a>
+            </div>
+        </div>
 
-<br>
+        <!-- Quick Info -->
+        <div class="card" style="margin-top: 2rem; background: linear-gradient(135deg, #f5f6fa 0%, #e8eaed 100%);">
+            <h3 style="color: var(--primary); margin-bottom: 1rem;">💡 Quick Tips</h3>
+            <ul style="line-height: 1.8; color: #666; margin-left: 1.5rem;">
+                <li>📚 Each quiz has multiple questions. Answer all of them before time runs out!</li>
+                <li>⏱️ You have 10 seconds per question. Answer quickly but carefully.</li>
+                <li>🎯 Your score is saved to the leaderboard immediately after completing a quiz.</li>
+                <li>🏅 Compete with other users and reach the top of the leaderboard.</li>
+                {% if is_admin %}
+                <li>🔧 As an admin, you can create custom quizzes for any topic.</li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
 
-
-
-</div>
-
+    <script>
+        // Add smooth transitions
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.dashboard-card, .card');
+            cards.forEach((card, index) => {
+                card.style.animation = `slideUp 0.5s ease ${index * 0.1}s forwards`;
+                card.style.opacity = '0';
+            });
+        });
+    </script>
 </body>
 </html>

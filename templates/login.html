@@ -1,34 +1,200 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Login</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizTime - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .login-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .login-block {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+            animation: slideUp 0.6s ease;
+        }
+
+        .admin-block {
+            border-top: 4px solid #f5576c;
+        }
+
+        .user-block {
+            border-top: 4px solid #00B894;
+        }
+
+        .block-icon {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .block-title {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .block-subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .admin-block .block-title {
+            color: #f5576c;
+        }
+
+        .user-block .block-title {
+            color: #00B894;
+        }
+
+        .admin-block .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .user-block .btn-primary {
+            background: linear-gradient(135deg, #00B894 0%, #00D2D3 100%);
+        }
+
+        .demo-section {
+            background: #F5F6FA;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            border-left: 3px solid #667eea;
+        }
+
+        .demo-label {
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .demo-info {
+            font-size: 0.85rem;
+            color: #555;
+            margin: 0.25rem 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .demo-info strong {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .login-wrapper {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 1rem;
+            }
+
+            .login-block {
+                padding: 1.5rem;
+            }
+        }
+    </style>
 </head>
+<body>
+    <div class="login-container">
+        <div style="width: 100%; max-width: 1000px;">
+            <!-- Main Logo -->
+            <div style="text-align: center; margin-bottom: 3rem; animation: slideDown 0.6s ease;">
+                <h1 style="color: var(--white); font-size: 3rem; margin-bottom: 0.5rem;">🎯 QuizTime</h1>
+                <p style="color: rgba(255,255,255,0.9); font-size: 1.1rem;">Professional Quiz Platform</p>
+            </div>
 
-<body style="background:rgb(166, 47, 166);text-align:center;">
+            <!-- Two Login Blocks -->
+            <div class="login-wrapper">
+                <!-- ADMIN BLOCK -->
+                <div class="login-block admin-block">
+                    <div class="block-icon">👨‍💼</div>
+                    <div class="block-title">Admin Login</div>
+                    <div class="block-subtitle">Manage quizzes & users</div>
 
-<h1 style="color:yellow;font-weight:bold;">QuizTime</h1>
+                    <form action="/home" method="post">
+                        <div class="form-group">
+                            <label for="admin_name">Username</label>
+                            <input type="text" id="admin_name" name="name" placeholder="teacher" required>
+                        </div>
 
-<div style="background:white;width:300px;margin:auto;padding:20px;border-radius:10px;">
+                        <div class="form-group">
+                            <label for="admin_password">Password</label>
+                            <input type="password" id="admin_password" name="password" placeholder="••••••••" required>
+                        </div>
 
-<h2 style="color:rgb(0, 0, 0);">Login</h2>
+                        <button type="submit" class="btn btn-primary btn-block" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            🔐 Login as Admin
+                        </button>
+                    </form>
 
-{% if error %}
-<p style="color:red;">{{ error }}</p>
-{% endif %}
+                    <div class="demo-section">
+                        <div class="demo-label">📋 Demo Admin</div>
+                        <div class="demo-info">Username: <strong>teacher</strong></div>
+                        <div class="demo-info">Password: <strong>teacher123</strong></div>
+                        <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #999;">
+                            ✓ Create quizzes<br>
+                            ✓ Manage topics<br>
+                            ✓ View all scores
+                        </div>
+                    </div>
+                </div>
 
-<form action="/home" method="post">
+                <!-- USER BLOCK -->
+                <div class="login-block user-block">
+                    <div class="block-icon">👨‍🎓</div>
+                    <div class="block-title">User Login</div>
+                    <div class="block-subtitle">Take quizzes & compete</div>
 
-<input type="text" name="name" placeholder="Enter Name" required><br><br> 
+                    <form action="/home" method="post">
+                        <div class="form-group">
+                            <label for="user_name">Username</label>
+                            <input type="text" id="user_name" name="name" placeholder="student" required>
+                        </div>
 
-<input type="password" name="password" placeholder="Enter Password" required><br><br>
+                        <div class="form-group">
+                            <label for="user_password">Password</label>
+                            <input type="password" id="user_password" name="password" placeholder="••••••••" required>
+                        </div>
 
-<button style="background:green;color:white;padding:10px;">Submit</button>
+                        <button type="submit" class="btn btn-primary btn-block" style="background: linear-gradient(135deg, #00B894 0%, #00D2D3 100%);">
+                            🎯 Login as User
+                        </button>
+                    </form>
 
-<button type="button" onclick="history.back()" style="background:green;color:white;padding:10px;">Back</button>
+                    <div class="demo-section">
+                        <div class="demo-label">📋 Demo Users</div>
+                        <div class="demo-info">Username: <strong>student</strong></div>
+                        <div class="demo-info">Password: <strong>student123</strong></div>
+                        <div class="demo-info" style="margin-top: 0.5rem; border-top: 1px solid #ddd; padding-top: 0.5rem;">
+                            Or try: <strong>testuser</strong> / testpass
+                        </div>
+                        <div style="margin-top: 0.5rem; font-size: 0.8rem; color: #999;">
+                            ✓ Take quizzes<br>
+                            ✓ View leaderboard<br>
+                            ✓ Track scores
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-</form>
-
-</div>
-
+            <!-- Footer Info -->
+            <div style="text-align: center; margin-top: 3rem; color: rgba(255,255,255,0.8); font-size: 0.9rem;">
+                <p>🔒 Secure login • 📊 Real-time scoring • 🏆 Global leaderboard</p>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

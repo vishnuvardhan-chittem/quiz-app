@@ -1,50 +1,107 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Result</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizTime - Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 QuizTime</div>
+        <div class="navbar-menu">
+            <span class="user-info">{{ name }}</span>
+            <a href="/home" class="navbar-item">Dashboard</a>
+        </div>
+    </nav>
 
-<body style="background:rgb(144, 35, 166);text-align:center;">
+    <div class="result-container">
+        <!-- Result Icon -->
+        <div class="result-icon excellent">
+            {% set percentage = (score / total * 100) if total > 0 else 0 %}
+            {% if percentage >= 80 %}
+                🏆
+            {% elif percentage >= 60 %}
+                ⭐
+            {% elif percentage >= 40 %}
+                👍
+            {% else %}
+                📚
+            {% endif %}
+        </div>
 
-<h1 style="color:yellow;font-weight:bold;">QuizTime</h1>
+        <!-- Score Display -->
+        <h1 style="color: var(--dark); font-size: 2rem; margin-bottom: 0.5rem;">Quiz Complete!</h1>
+        <div class="result-score">{{ score }} / {{ total }}</div>
 
-<div style="background:white;width:300px;margin:auto;padding:30px;border-radius:10px;">
+        <!-- Performance Rating -->
+        <div class="result-message">
+            <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Performance Rating</h3>
+            {% set percentage = (score / total * 100) if total > 0 else 0 %}
+            {% if percentage >= 90 %}
+                <span class="score-badge" style="background: linear-gradient(135deg, #00B894 0%, #00D2D3 100%); font-size: 1.1rem;">⭐⭐⭐⭐⭐ Excellent ({{ percentage | int }}%)</span>
+            {% elif percentage >= 80 %}
+                <span class="score-badge" style="background: linear-gradient(135deg, #00B894 0%, #00D2D3 100%); font-size: 1.1rem;">⭐⭐⭐⭐ Very Good ({{ percentage | int }}%)</span>
+            {% elif percentage >= 70 %}
+                <span class="score-badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); font-size: 1.1rem;">⭐⭐⭐ Good ({{ percentage | int }}%)</span>
+            {% elif percentage >= 60 %}
+                <span class="score-badge" style="background: linear-gradient(135deg, #FDCB6E 0%, #FF9FF3 100%); font-size: 1.1rem;">⭐⭐ Average ({{ percentage | int }}%)</span>
+            {% else %}
+                <span class="score-badge" style="background: linear-gradient(135deg, #FF7675 0%, #FF6B6B 100%); font-size: 1.1rem;">⭐ Need Practice ({{ percentage | int }}%)</span>
+            {% endif %}
+        </div>
 
-<h2 style="color:rgb(0, 0, 0);">Result</h2>
+        <!-- Detailed Results -->
+        <div class="result-details">
+            <div class="result-detail-item">
+                <span class="result-detail-label">📝 Topic:</span>
+                <span>{{ topic | upper }}</span>
+            </div>
+            <div class="result-detail-item">
+                <span class="result-detail-label">✅ Correct Answers:</span>
+                <span style="color: var(--secondary); font-weight: 600;">{{ score }}</span>
+            </div>
+            <div class="result-detail-item">
+                <span class="result-detail-label">❌ Incorrect Answers:</span>
+                <span style="color: var(--danger); font-weight: 600;">{{ total - score }}</span>
+            </div>
+            <div class="result-detail-item">
+                <span class="result-detail-label">📊 Success Rate:</span>
+                <span style="color: var(--primary); font-weight: 600;">{{ (percentage | int) }}%</span>
+            </div>
+        </div>
 
-<h3>Hi!  {{name}}</h3>
-<h3>Your Score</h3>
+        <!-- Motivational Message -->
+        <div style="background: #E8F5E9; padding: 1rem; border-radius: 8px; margin: 1.5rem 0; border-left: 4px solid var(--secondary);">
+            {% set percentage = (score / total * 100) if total > 0 else 0 %}
+            {% if percentage >= 90 %}
+                <p style="color: var(--secondary); font-weight: 600;">🎉 Amazing! You're a quiz master! Keep up the excellent work!</p>
+            {% elif percentage >= 80 %}
+                <p style="color: var(--secondary); font-weight: 600;">👏 Fantastic effort! You've mastered this topic!</p>
+            {% elif percentage >= 70 %}
+                <p style="color: var(--secondary); font-weight: 600;">💪 Great job! A little more practice and you'll be unstoppable!</p>
+            {% elif percentage >= 60 %}
+                <p style="color: var(--secondary); font-weight: 600;">📖 Good try! Review the material and try again.</p>
+            {% else %}
+                <p style="color: var(--secondary); font-weight: 600;">🚀 Keep learning! Every attempt helps you improve!</p>
+            {% endif %}
+        </div>
 
-<div style="
-width:150px;
-height:150px;
-border-radius:50%;
-background:yellow;
-margin:20px auto;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:20px;
-font-weight:bold;
-">
-{{score}} / {{total}}
-</div>
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+            <a href="/topics" class="btn btn-secondary">📝 Try Another Quiz</a>
+            <a href="/leaderboard" class="btn btn-primary">🏆 View Leaderboard</a>
+            <a href="/home" class="btn btn-success">🏠 Go Home</a>
+        </div>
+    </div>
 
-<h3 style="color:rgb(1, 12, 1);">Congratulations 🎉</h3>
-
-<br>
-
-<button onclick="location.href='/topics'" 
-style="background:green;color:white;padding:10px;">
-Try Again
-</button>
-
-<button onclick="location.href='/'" 
-style="background:green;color:white;padding:10px;">
-Logout
-</button>
-
-</div>
-
+    <script>
+        // Add animation on load
+        window.addEventListener('load', function() {
+            const icon = document.querySelector('.result-icon');
+            icon.style.animation = 'bounce 0.6s ease';
+        });
+    </script>
 </body>
 </html>

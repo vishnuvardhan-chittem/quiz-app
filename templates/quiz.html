@@ -1,99 +1,168 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Timer Quiz</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizTime - Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 QuizTime</div>
+        <div class="navbar-menu">
+            <span class="user-info">{{ session.get('name', 'User') }}</span>
+        </div>
+    </nav>
 
-<body style="background:rgb(166, 47, 166);text-align:center;">
+    <div class="quiz-container">
+        <!-- Quiz Header -->
+        <div class="quiz-header">
+            <h1 class="quiz-title">{{ topic | upper }} Quiz</h1>
+            <div class="quiz-info">
+                <span>Questions: <strong id="questionCount">0</strong></span>
+                <span>Score: <strong id="currentScore">0</strong></span>
+            </div>
+        </div>
 
-<h2 style="color:yellow;">{{topic}} Quiz</h2>
+        <!-- Timer -->
+        <div class="timer" id="timer">⏱️ Time: 10s</div>
 
-<!-- Debug: Show question count -->
-<p style="color:white;">Questions: {{ data|length }}</p>
+        <!-- Question Progress -->
+        <div class="question-number" id="questionNumber">Question <span id="currentQuestion">1</span> of <span id="totalQuestions">0</span></div>
 
-<h3 id="timer" style="color:rgb(99, 207, 99);font-size:20px;">Time: 10</h3>
+        <!-- Quiz Form -->
+        <form id="quizForm" action="/result" method="post" style="display: none;">
+            <input type="hidden" name="score" id="score">
+            <input type="hidden" name="total" id="total">
+            <input type="hidden" name="topic" value="{{ topic }}">
+        </form>
 
-<form id="quizForm" action="/result" method="post">
-<div id="quizBox"></div>
+        <!-- Quiz Content -->
+        <div id="quizBox">
+            <!-- Questions will be loaded here -->
+        </div>
+    </div>
 
-<input type="hidden" name="score" id="score">
-</form>
+    <script>
+        let questions = JSON.parse('{{ data | tojson | safe }}');
+        let current = 0;
+        let score = 0;
+        let time = 10;
+        let timer;
+        let answered = false;
 
-<script>
-let questions =JSON.parse('{{ data | tojson | safe }}');
-console.log("Questions loaded:", questions);
-let current = 0;
-let score = 0;
-let time = 10;
-let timer;
+        // Initialize
+        document.getElementById('totalQuestions').innerText = questions.length;
+        document.getElementById('questionCount').innerText = questions.length;
 
-function startTimer() {
-    time = 10;
+        function startTimer() {
+            time = 10;
+            document.getElementById("timer").innerText = "⏱️ Time: " + time + "s";
 
-    timer = setInterval(() => {
-        document.getElementById("timer").innerText = "Time: " + time;
-        time--;
+            timer = setInterval(() => {
+                time--;
+                document.getElementById("timer").innerText = "⏱️ Time: " + time + "s";
 
-        if (time < 0) {
+                if (time < 0) {
+                    clearInterval(timer);
+                    answered = true;
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        function loadQuestion() {
             clearInterval(timer);
-            nextQuestion();
+            answered = false;
+            
+            // Update progress
+            document.getElementById('currentQuestion').innerText = current + 1;
+            document.getElementById('currentScore').innerText = score;
+            
+            startTimer();
+
+            let q = questions[current];
+
+            // Skip invalid questions
+            if (!q || !q.q || !q.options || q.options.length === 0) {
+                nextQuestion();
+                return;
+            }
+
+            let html = "<div class='question-text'>" + escapeHtml(q.q) + "</div>";
+            html += "<div class='options-container'>";
+
+            q.options.forEach(opt => {
+                if (opt && opt !== "null" && opt !== null) {
+                    html += `<button type="button" class="option-button" onclick="selectAnswer(this, event)" data-answer="${escapeHtml(opt)}">
+                        ${escapeHtml(opt)}
+                    </button>`;
+                }
+            });
+
+            html += "</div>";
+            document.getElementById("quizBox").innerHTML = html;
         }
-    }, 1000);
-}
 
-function loadQuestion() {
-    clearInterval(timer);
-    startTimer();
+        function selectAnswer(element, event) {
+            event.preventDefault();
+            
+            if (answered) return;
+            answered = true;
 
-    let q = questions[current];
-    
-    // Skip if no question or invalid data
-    if (!q || !q.q || !q.options || q.options.length === 0) {
-        nextQuestion();
-        return;
-    }
+            clearInterval(timer);
 
-    let html = "<p style='font-weight:bold;font-size:22px;'>" + q.q + "</p>";
+            let selected = element.getAttribute('data-answer');
+            let correct = questions[current].ans;
 
-    q.options.forEach(opt => {
-        if (opt && opt !== "null" && opt !== null) {
-            html += `<button type="button" onclick="selectAnswer(this.innerText)"
-style="background:yellow;margin:8px;padding:15px 30px;border:none;border-radius:8px;cursor:pointer;font-size:16px;width:45%;display:inline-block;"
-onmouseover="this.style.background='#ff6b6b';this.style.color='white'"
-onmouseout="this.style.background='yellow';this.style.color='black'">
-${opt.replace(/</g, "&lt;").replace(/>/g, "&gt;")}
-</button>`;
+            element.classList.add('selected');
+
+            if (selected === correct) {
+                score++;
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                // Show correct answer
+                const buttons = document.querySelectorAll('.option-button');
+                buttons.forEach(btn => {
+                    if (btn.getAttribute('data-answer') === correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // Move to next question after delay
+            setTimeout(() => {
+                nextQuestion();
+            }, 1500);
         }
-    });
 
-    document.getElementById("quizBox").innerHTML = html;
-}
+        function nextQuestion() {
+            current++;
 
-function selectAnswer(selected) {
-    clearInterval(timer);
+            if (current < questions.length) {
+                loadQuestion();
+            } else {
+                // Submit quiz
+                document.getElementById("score").value = score;
+                document.getElementById("total").value = questions.length;
+                document.getElementById("quizForm").submit();
+            }
+        }
 
-    let correct = questions[current].ans;
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
 
-    if (selected === correct) {
-        score++;
-    }
-
-    nextQuestion();
-}
-
-function nextQuestion() {
-    current++;
-
-    if (current < questions.length) {
-        loadQuestion();
-    } else {
-        document.getElementById("score").value = score;
-        document.getElementById("quizForm").submit();
-    }
-}
-
-loadQuestion();
-</script>
-
+        // Start quiz
+        if (questions.length > 0) {
+            loadQuestion();
+        } else {
+            document.getElementById("quizBox").innerHTML = '<div class="question-text">No questions available for this topic. Please try another topic or contact an admin.</div>';
+        }
+    </script>
 </body>
 </html>

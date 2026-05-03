@@ -1,62 +1,147 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Create Quiz</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizTime - Create Quiz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 QuizTime</div>
+        <div class="navbar-menu">
+            <span class="admin-badge">ADMIN</span>
+            <span class="user-info">{{ session.get('name', 'Admin') }}</span>
+            <a href="/topics" class="navbar-item">My Quizzes</a>
+            <a href="/logout" class="navbar-item">Logout</a>
+        </div>
+    </nav>
 
-<body style="background:rgb(189, 48, 189);text-align:center;">
+    <div class="create-container">
+        <!-- Header -->
+        <div class="create-header">
+            <h1 style="color: var(--primary); margin-bottom: 0.5rem;">➕ Create New Quiz</h1>
+            <p style="color: #999;">Add questions to create custom quizzes for your topics</p>
+        </div>
 
-<h1 style="color:yellow;font-weight:bold;">QuizTime</h1>
+        <!-- Question Counter -->
+        {% if msg %}
+        <div class="question-count">
+            ✅ {{ msg }}
+        </div>
+        {% endif %}
 
-<div style="background:white;width:350px;margin:auto;padding:20px;border-radius:10px;">
+        <!-- Create Form -->
+        <form action="/create" method="post">
+            <!-- Topic Selection -->
+            <div class="form-section">
+                <label for="topic" style="font-weight: 700; color: var(--primary);">📚 Topic Name</label>
+                <input type="text" id="topic" name="topic" placeholder="e.g., Python, JavaScript, DSA" required 
+                       style="margin-bottom: 0.5rem;">
+                <p style="color: #999; font-size: 0.9rem;">The topic will be saved with this name</p>
+            </div>
 
-<h2 style="color:rgb(4, 4, 3);">Create Quiz</h2>
+            <!-- Question Input -->
+            <div class="form-section">
+                <label for="question" style="font-weight: 700; color: var(--primary);">❓ Question</label>
+                <textarea id="question" name="question" placeholder="Enter your question here" required 
+                          style="height: 80px; resize: vertical; margin-bottom: 0.5rem;"></textarea>
+                <p style="color: #999; font-size: 0.9rem;">Be clear and specific with your question</p>
+            </div>
 
-<form action="/create" method="post">
+            <!-- Options -->
+            <div class="form-section">
+                <label style="font-weight: 700; color: var(--primary);">🔤 Answer Options</label>
+                
+                <div class="options-section">
+                    <div class="option-group">
+                        <label for="op1">Option 1:</label>
+                        <input type="text" id="op1" name="op1" placeholder="First option" required>
+                    </div>
+                    <div class="option-group">
+                        <label for="op2">Option 2:</label>
+                        <input type="text" id="op2" name="op2" placeholder="Second option" required>
+                    </div>
+                    <div class="option-group">
+                        <label for="op3">Option 3:</label>
+                        <input type="text" id="op3" name="op3" placeholder="Third option" required>
+                    </div>
+                    <div class="option-group">
+                        <label for="op4">Option 4:</label>
+                        <input type="text" id="op4" name="op4" placeholder="Fourth option" required>
+                    </div>
+                </div>
+            </div>
 
-Topic:
-<input type="text" name="topic" required><br><br>
+            <!-- Correct Answer Selection -->
+            <div class="form-section">
+                <label for="answer" style="font-weight: 700; color: var(--primary);">✅ Select Correct Answer</label>
+                <select id="answer" name="answer" required style="margin-bottom: 0.5rem;">
+                    <option value="">-- Choose the correct answer --</option>
+                    <option value="op1">Option 1</option>
+                    <option value="op2">Option 2</option>
+                    <option value="op3">Option 3</option>
+                    <option value="op4">Option 4</option>
+                </select>
+            </div>
 
-Question:
-<input type="text" name="question" required><br><br>
+            <!-- Action Buttons -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin-top: 2rem;">
+                <button type="button" onclick="document.querySelector('form').action='/create'; document.querySelector('form').submit();" 
+                        class="btn btn-secondary">
+                    ➕ Add Question
+                </button>
+                <button type="button" onclick="document.querySelector('form').action='/create?save=1'; document.querySelector('form').submit();" 
+                        class="btn btn-success">
+                    💾 Save & Finish
+                </button>
+                <a href="/topics" class="btn btn-primary" style="text-decoration: none;">🔙 Cancel</a>
+            </div>
+        </form>
 
-Option 1:
-<input type="text" name="op1" required><br><br>
+        <!-- Instructions -->
+        <div style="background: #E3F2FD; border-left: 4px solid #667eea; padding: 1.5rem; border-radius: 8px; margin-top: 2rem;">
+            <h4 style="color: #667eea; margin-bottom: 0.5rem;">📋 How to Create a Quiz:</h4>
+            <ol style="color: #555; line-height: 1.8; margin-left: 1.5rem;">
+                <li>Enter the <strong>topic name</strong> (can be existing or new)</li>
+                <li>Write a clear <strong>question</strong></li>
+                <li>Add <strong>4 unique answer options</strong></li>
+                <li>Select the <strong>correct answer</strong></li>
+                <li>Click <strong>Add Question</strong> to add more questions</li>
+                <li>Click <strong>Save & Finish</strong> when you're done</li>
+                <li>You can add up to 10 questions per session</li>
+            </ol>
+        </div>
+    </div>
 
-Option 2:
-<input type="text" name="op2" required><br><br>
+    <script>
+        // Add form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const op1 = document.getElementById('op1').value.trim();
+            const op2 = document.getElementById('op2').value.trim();
+            const op3 = document.getElementById('op3').value.trim();
+            const op4 = document.getElementById('op4').value.trim();
+            
+            // Check for duplicate options
+            const options = [op1, op2, op3, op4];
+            const uniqueOptions = new Set(options);
+            
+            if (uniqueOptions.size !== 4) {
+                e.preventDefault();
+                alert('❌ Error: All options must be unique!');
+                return false;
+            }
+        });
 
-Option 3:
-<input type="text" name="op3" required><br><br>
-
-Option 4:
-<input type="text" name="op4" required><br><br>
-
-Correct Answer:
-<select name="answer">
-    <option value="op1">Option 1</option>
-    <option value="op2">Option 2</option>
-    <option value="op3">Option 3</option>
-    <option value="op4">Option 4</option>
-</select>
-
-<br><br>
-
-<button type="button" onclick="this.form.action='/create';this.form.submit()" style="background:blue;color:white;padding:10px;">Add Question</button>
-
-<button type="button" onclick="this.form.action='/create?save=1';this.form.submit()" 
-style="background:green;color:white;padding:10px;">Save Quiz</button>
-
-<button type="button" onclick="history.back()" 
-style="background:gray;color:white;padding:10px;">Back</button>
-
-</form>
-
-{% if msg %}
-<p style="color:green;">{{ msg }}</p>
-{% endif %}
-
-</div>
-
+        // Add animation on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const sections = document.querySelectorAll('.form-section');
+            sections.forEach((section, index) => {
+                section.style.animation = `slideUp 0.4s ease ${index * 0.1}s forwards`;
+                section.style.opacity = '0';
+            });
+        });
+    </script>
 </body>
 </html>

@@ -1,36 +1,78 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Topics</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizTime - Select Topic</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-brand">🎯 QuizTime</div>
+        <div class="navbar-menu">
+            {% if is_admin %}
+            <span class="admin-badge">ADMIN</span>
+            {% endif %}
+            <span class="user-info">{{ session.get('name', 'User') }}</span>
+            <a href="/home" class="navbar-item">Dashboard</a>
+            <a href="/logout" class="navbar-item">Logout</a>
+        </div>
+    </nav>
 
-<body style="background:rgb(160, 50, 160);text-align:center;">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="dashboard-header">
+            <h1>Select a Topic</h1>
+            <p class="user-greeting">Choose from our quiz topics to get started</p>
+        </div>
 
-<h1 style="color:rgb(179, 179, 48);font-weight:bold;">QuizTime</h1>
+        <!-- Admin Actions -->
+        {% if is_admin %}
+        <div class="admin-panel">
+            <h2>⚙️ Quiz Management</h2>
+            <div class="admin-actions">
+                <a href="/create" class="admin-action-btn">➕ Create New Quiz</a>
+            </div>
+        </div>
+        {% endif %}
 
-<div style="background:white;width:300px;margin:auto;padding:30px;border-radius:10px;">
+        <!-- Topics Grid -->
+        <div class="card">
+            <h3 class="card-title">Available Topics</h3>
+            <div class="topics-grid">
+                {% for topic in topics %}
+                <div style="position: relative; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <button onclick="location.href='/quiz/{{ topic }}'" 
+                            class="topic-button {% if is_admin %}topic-admin{% endif %}">
+                        {% if topic == 'python' %}🐍 {% elif topic == 'java' %}☕ {% elif topic == 'c' %}#️⃣ {% elif topic == 'html' %}🌐 {% elif topic == 'css' %}🎨 {% else %}📚 {% endif %}
+                        {{ topic | upper }}
+                    </button>
+                    {% if is_admin %}
+                    <form action="/delete_topic/{{ topic }}" method="POST" style="margin: 0;" onsubmit="return confirm('Delete this quiz? This action cannot be undone!');">
+                        <button type="submit" class="btn btn-danger" style="width: 100%; font-size: 0.85rem; padding: 0.5rem;">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
 
-<h2 style="color:rgb(0, 0, 0);">Select Topic</h2>
+        <!-- Back Button -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="/home" class="btn btn-primary">← Back to Dashboard</a>
+        </div>
+    </div>
 
-{% for topic in topics %}
-<button onclick="location.href='/quiz/{{ topic }}'" 
-style="background:yellow;padding:10px;margin:10px;width:80%;">
-{{ topic | upper }}
-</button>
-{% endfor %}
-
-<br>
-<a href="/create">
-<button style="background:green;color:white;padding:10px 20px;margin:10px;"">
-Create quiz
-</button>
-
-<button onclick="history.back()" 
-style="background:green;color:white;padding:10px;margin-top:15px;">
-Back
-</button>
-
-</div>
-
+    <script>
+        // Animate topics on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('.topic-button');
+            buttons.forEach((btn, index) => {
+                btn.style.animation = `slideUp 0.4s ease ${index * 0.05}s forwards`;
+                btn.style.opacity = '0';
+            });
+        });
+    </script>
 </body>
 </html>
