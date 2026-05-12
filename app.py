@@ -63,8 +63,42 @@ def append_leaderboard_record(name, topic, score, total):
     return board
 
 
+# ---------- USER MANAGEMENT ----------
+
+USERS_FILE = "users.json"
+
+def load_users():
+    """Load all registered users from users.json"""
+    if os.path.exists(USERS_FILE):
+        with open(USERS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return []
+
+
+def save_users(users_data):
+    """Save users to users.json"""
+    with open(USERS_FILE, "w", encoding="utf-8") as f:
+        json.dump(users_data, f, indent=4)
+
+
+def user_exists(username):
+    """Check if username already exists"""
+    users_data = load_users()
+    return any(u["username"] == username for u in users_data)
+
+
+def authenticate_user(username, password):
+    """Authenticate user and return user data if valid"""
+    users_data = load_users()
+    for user in users_data:
+        if user["username"] == username and user["password"] == password:
+            return user
+    return None
+
+
 def is_admin():
-    return session.get("name") == "teacher"
+    """Check if current user is admin"""
+    return session.get("role") == "admin"
 
 
 
@@ -128,34 +162,66 @@ questions = {
     ]
 }
 
-# ---------- LOGIN ----------
-
-# Simple user database (add more users as needed)
-users = {
-    "teacher": "teacher123",
-    "student": "student123",
-    "testuser": "testpass",
-    "vishnu": "2007",
-    
-}
+# ---------- LOGIN / REGISTRATION ----------
 
 @app.route('/')
 def login():
     return render_template('login.html')
+
+
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    """Handle user registration"""
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        confirm_password = request.form.get('confirm_password', '').strip()
+        role = request.form.get('role', 'user')
+        
+        # Validation
+        if not username or not password or not confirm_password:
+            return render_template('register.html', error="All fields are required")
+        
+        if len(username) < 3:
+            return render_template('register.html', error="Username must be at least 3 characters long")
+        
+        if len(password) < 6:
+            return render_template('register.html', error="Password must be at least 6 characters long")
+        
+        if password != confirm_password:
+            return render_template('register.html', error="Passwords do not match")
+        
+        if user_exists(username):
+            return render_template('register.html', error="Username already exists. Please choose another")
+        
+        # Add new user
+        users_data = load_users()
+        users_data.append({
+            "username": username,
+            "password": password,
+            "role": role
+        })
+        save_users(users_data)
+        
+        return render_template('register.html', success="Registration successful! You can now login.")
+    
+    return render_template('register.html')
 
 # ---------- HOME ----------
 
 @app.route('/home', methods=['GET', 'POST'])
 def home():
     if request.method == 'POST':
-        name = request.form['name']
-        password = request.form['password']
+        username = request.form.get('name', '').strip()
+        password = request.form.get('password', '').strip()
         
-        # Validate credentials
-        if name in users and users[name] == password:
-            session['name'] = name
-            return render_template('home.html', name=name, is_admin=is_admin())
-        return render_template('login.html', error="Invalid name or password")
+        # Authenticate user
+        user = authenticate_user(username, password)
+        if user:
+            session['name'] = user['username']
+            session['role'] = user['role']
+            return render_template('home.html', name=session['name'], is_admin=is_admin())
+        return render_template('login.html', error="Invalid username or password")
 
     if "name" in session:
         return render_template('home.html', name=session['name'], is_admin=is_admin())
